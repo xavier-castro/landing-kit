@@ -37,6 +37,10 @@ export interface LiquidOptions {
   color?: [number, number, number];
   /** Color the trail from the flow direction instead of a fixed color. */
   rainbow?: boolean;
+  /** Emit slow random splats on its own so the fluid drifts without pointer input. */
+  drift?: boolean;
+  /** Whether pointer movement stirs the fluid. */
+  interactive?: boolean;
 }
 
 export interface LiquidElements {
@@ -74,6 +78,8 @@ const DEFAULTS: Required<LiquidOptions> = {
   blend: 5,
   color: [0.145, 0.239, 0.867],
   rainbow: false,
+  drift: false,
+  interactive: true,
 };
 
 const DT = 1 / 60;
@@ -778,6 +784,38 @@ export function createLiquid(
     return (frames / 60) * 1000;
   }
 
+  // Ambient drift: a wanderer eases toward random targets and leaves a
+  // gentle splat on a slow cadence, keeping the fluid calmly in motion.
+  const DRIFT_FORCE = 50;
+  let driftX = 0.2 + Math.random() * 0.6;
+  let driftY = 0.2 + Math.random() * 0.6;
+  let driftTargetX = driftX;
+  let driftTargetY = driftY;
+  let driftNextEmit = 0;
+  let driftNextTarget = 0;
+
+  function driftActive() {
+    return Boolean(config.drift) && !reducedMotion;
+  }
+
+  function updateDrift(now: number) {
+    if (!driftActive()) return;
+    if (now >= driftNextTarget) {
+      driftTargetX = 0.15 + Math.random() * 0.7;
+      driftTargetY = 0.15 + Math.random() * 0.7;
+      driftNextTarget = now + 4000 + Math.random() * 5000;
+    }
+    if (now >= driftNextEmit) {
+      const ease = 0.04 + Math.random() * 0.06;
+      const moveX = (driftTargetX - driftX) * ease;
+      const moveY = (driftTargetY - driftY) * ease;
+      queued.push([driftX, driftY, moveX * DRIFT_FORCE, moveY * DRIFT_FORCE]);
+      driftX += moveX;
+      driftY += moveY;
+      driftNextEmit = now + 900 + Math.random() * 1400;
+    }
+  }
+
   function frame(now: number) {
     if (destroyed) return;
     if (!visible) {
@@ -786,6 +824,7 @@ export function createLiquid(
     }
     const delta = Math.min((now - lastTime) / 1000, 1 / 30);
     lastTime = now;
+    updateDrift(now);
     if (queued.length > 0) {
       idleAt = now + idleDelayMs();
       while (queued.length > 0) {
@@ -795,7 +834,7 @@ export function createLiquid(
     }
     step(delta);
     render();
-    if (now >= idleAt && !contentDirty) {
+    if (!driftActive() && now >= idleAt && !contentDirty) {
       running = false;
       return;
     }
@@ -824,7 +863,7 @@ export function createLiquid(
   const pointers = new Map<number, { x: number; y: number }>();
 
   function onPointerMove(event: PointerEvent) {
-    if (reducedMotion) return;
+    if (reducedMotion || !config.interactive) return;
     const rect = output.getBoundingClientRect();
     const px = event.clientX - rect.left;
     const py = event.clientY - rect.top;

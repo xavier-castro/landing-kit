@@ -8,6 +8,9 @@ export function HeroSection() {
     <section className="relative overflow-hidden border-b">
       <Liquid
         rainbow
+        drift
+        interactive={false}
+        velocityDissipation={0.98}
         style={{ minHeight: 420 }}
         className="w-full"
       >
