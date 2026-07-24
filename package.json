@@ -8,7 +8,7 @@
     "build": "vite build && tsc --noEmit",
     "preview": "vite preview",
     "deploy": "pnpm run build && wrangler deploy",
-    "cf-typegen": "wrangler types",
+    "cf-typegen": "wrangler types --include-runtime=false",
     "postinstall": "WRANGLER_LOG=warn pnpm run --silent cf-typegen"
   },
   "dependencies": {

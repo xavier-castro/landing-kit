@@ -6,11 +6,7 @@ import {
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 import { buildSiteContext } from "@/content/sections";
-import {
-  createDefaultTextAdapter,
-  resolveAiConfig,
-  type AiEnv,
-} from "@/lib/ai";
+import { createDefaultTextAdapter, resolveAiConfig } from "@/lib/ai";
 
 /**
  * Streaming chat endpoint for the floating assistant.
@@ -20,7 +16,11 @@ export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const workerEnv = env as unknown as AiEnv;
+        const workerEnv = {
+          OPENAI_API_KEY: env.OPENAI_API_KEY,
+          OPENAI_BASE_URL: env.OPENAI_BASE_URL,
+          OPENAI_MODEL: env.OPENAI_MODEL,
+        };
         const { apiKey } = resolveAiConfig(workerEnv);
         if (!apiKey) {
           return Response.json(
