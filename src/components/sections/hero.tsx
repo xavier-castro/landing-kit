@@ -23,10 +23,7 @@ export function HeroSection() {
           </h1>
           <p className="max-w-xl text-lg text-muted-foreground">{hero.subhead}</p>
           <div className="flex flex-wrap gap-3">
-            <a
-              href={hero.primaryCta.href}
-              className={cn(buttonVariants({ size: "lg" }))}
-            >
+            <a href={hero.primaryCta.href} className={cn(buttonVariants({ size: "lg" }))}>
               {hero.primaryCta.label}
             </a>
             <a

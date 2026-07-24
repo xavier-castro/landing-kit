@@ -53,8 +53,14 @@ export interface LiquidElements {
 }
 
 export interface LiquidInstance {
-  /** Inject a splat at (x, y) in [0,1] space with velocity (dx, dy). */
-  splat: (x: number, y: number, dx: number, dy: number) => void;
+  /** Inject a splat at (x, y) in [0,1] space with velocity (dx, dy) and an optional dye color. */
+  splat: (
+    x: number,
+    y: number,
+    dx: number,
+    dy: number,
+    color?: [number, number, number],
+  ) => void;
   /** Update simulation options live. Resolution changes are ignored. */
   setOptions: (options: LiquidOptions) => void;
   /** Re-read canvas size. Call when the element is resized. */
@@ -612,7 +618,15 @@ export function createLiquid(
     return unit;
   }
 
-  function applySplat(x: number, y: number, dx: number, dy: number) {
+  function applySplat(
+    x: number,
+    y: number,
+    dx: number,
+    dy: number,
+    dyeR = dx,
+    dyeG = dy,
+    dyeB = 10,
+  ) {
     const aspect = output.clientWidth / Math.max(output.clientHeight, 1);
     const radius = config.radius / 100;
 
@@ -632,6 +646,7 @@ export function createLiquid(
       splatProgram.uniforms.uTarget,
       bindTexture(dye.read.texture, 0),
     );
+    gl!.uniform3f(splatProgram.uniforms.uColor, dyeR, dyeG, dyeB);
     blit(dye.write);
     dye.swap();
   }
@@ -769,7 +784,9 @@ export function createLiquid(
     blit(null);
   }
 
-  const queued: Array<[number, number, number, number]> = [];
+  const queued: Array<
+    [number, number, number, number, number?, number?, number?]
+  > = [];
 
   let raf = 0;
   let lastTime = performance.now();
@@ -784,36 +801,126 @@ export function createLiquid(
     return (frames / 60) * 1000;
   }
 
-  // Ambient drift: a wanderer eases toward random targets and leaves a
-  // gentle splat on a slow cadence, keeping the fluid calmly in motion.
-  const DRIFT_FORCE = 50;
-  let driftX = 0.2 + Math.random() * 0.6;
-  let driftY = 0.2 + Math.random() * 0.6;
-  let driftTargetX = driftX;
-  let driftTargetY = driftY;
-  let driftNextEmit = 0;
-  let driftNextTarget = 0;
+  // Ambient drift: long, slow, wavy drags confined to the top-left and
+  // bottom-right corners so the fluid never covers the content. The
+  // wanderer does a few sweeps in one corner, then teleports to the other
+  // corner without leaving a trail. Every sweep gets a random tint color.
+  const DRIFT_SPEED = 0.06; // canvas fraction per second
+  const DRIFT_FORCE = 900; // scales drag motion into splat velocity
+  const DRIFT_WAVE_AMP = 0.03; // perpendicular sway, canvas fraction
+  const DRIFT_WAVE_FREQ = 2.2; // sway speed, radians per second
+  // Sim space has y up: high y is the top of the screen.
+  const DRIFT_ZONES = [
+    { x: 0.2, y: 0.78, rx: 0.13, ry: 0.1 }, // top-left
+    { x: 0.8, y: 0.22, rx: 0.13, ry: 0.1 }, // bottom-right
+  ];
+
+  function sampleZone(zone: (typeof DRIFT_ZONES)[number]): [number, number] {
+    const px = zone.x + (Math.random() * 2 - 1) * zone.rx;
+    const py = zone.y + (Math.random() * 2 - 1) * zone.ry;
+    return [
+      Math.min(Math.max(px, 0.04), 0.96),
+      Math.min(Math.max(py, 0.04), 0.96),
+    ];
+  }
+
+  function randomDriftColor(): [number, number, number] {
+    const h = Math.random() * 6;
+    const x = 1 - Math.abs((h % 2) - 1);
+    const rgb =
+      h < 1
+        ? [1, x, 0]
+        : h < 2
+          ? [x, 1, 0]
+          : h < 3
+            ? [0, 1, x]
+            : h < 4
+              ? [0, x, 1]
+              : h < 5
+                ? [x, 0, 1]
+                : [1, 0, x];
+    const sat = 0.65 + Math.random() * 0.35;
+    const scale = 4 + Math.random() * 4;
+    return rgb.map((c) => (c * sat + (1 - sat)) * scale) as [
+      number,
+      number,
+      number,
+    ];
+  }
+
+  let driftZone = Math.floor(Math.random() * DRIFT_ZONES.length);
+  const [startX, startY] = sampleZone(DRIFT_ZONES[driftZone]);
+  let driftX = startX;
+  let driftY = startY;
+  let driftBaseX = startX;
+  let driftBaseY = startY;
+  let driftTargetX = startX;
+  let driftTargetY = startY;
+  let driftPhase = 0;
+  let driftSweepsLeft = 0;
+  let driftColor: [number, number, number] = [0, 0, 10];
+  let driftDragging = false;
+  let driftNextDrag = 0;
 
   function driftActive() {
     return Boolean(config.drift) && !reducedMotion;
   }
 
-  function updateDrift(now: number) {
+  function updateDrift(now: number, delta: number) {
     if (!driftActive()) return;
-    if (now >= driftNextTarget) {
-      driftTargetX = 0.15 + Math.random() * 0.7;
-      driftTargetY = 0.15 + Math.random() * 0.7;
-      driftNextTarget = now + 4000 + Math.random() * 5000;
+    if (!driftDragging) {
+      if (now < driftNextDrag) return;
+      if (driftSweepsLeft <= 0) {
+        // Switch to the other corner without leaving a trail.
+        driftZone = (driftZone + 1) % DRIFT_ZONES.length;
+        [driftX, driftY] = sampleZone(DRIFT_ZONES[driftZone]);
+        driftSweepsLeft = 2 + Math.floor(Math.random() * 3);
+      }
+      // Favor longer sweeps: resample targets that are too close.
+      const zone = DRIFT_ZONES[driftZone];
+      for (let i = 0; i < 4; i++) {
+        const [tx, ty] = sampleZone(zone);
+        driftTargetX = tx;
+        driftTargetY = ty;
+        if (Math.hypot(tx - driftX, ty - driftY) >= 0.12) break;
+      }
+      driftBaseX = driftX;
+      driftBaseY = driftY;
+      driftPhase = Math.random() * Math.PI * 2;
+      driftColor = randomDriftColor();
+      driftSweepsLeft--;
+      driftDragging = true;
     }
-    if (now >= driftNextEmit) {
-      const ease = 0.04 + Math.random() * 0.06;
-      const moveX = (driftTargetX - driftX) * ease;
-      const moveY = (driftTargetY - driftY) * ease;
-      queued.push([driftX, driftY, moveX * DRIFT_FORCE, moveY * DRIFT_FORCE]);
-      driftX += moveX;
-      driftY += moveY;
-      driftNextEmit = now + 900 + Math.random() * 1400;
+    const dx = driftTargetX - driftBaseX;
+    const dy = driftTargetY - driftBaseY;
+    const dist = Math.hypot(dx, dy);
+    const step = DRIFT_SPEED * delta;
+    if (dist < step || dist < 0.02) {
+      driftDragging = false;
+      driftNextDrag = now + 3000 + Math.random() * 4000;
+      return;
     }
+    // Advance the base point toward the target while swaying perpendicular
+    // to the travel direction, so the stroke waves like a ribbon.
+    driftPhase += delta * DRIFT_WAVE_FREQ;
+    const dirX = dx / dist;
+    const dirY = dy / dist;
+    driftBaseX += dirX * step;
+    driftBaseY += dirY * step;
+    const wave = Math.sin(driftPhase) * DRIFT_WAVE_AMP;
+    const px = driftBaseX - dirY * wave;
+    const py = driftBaseY + dirX * wave;
+    queued.push([
+      px,
+      py,
+      (px - driftX) * DRIFT_FORCE,
+      (py - driftY) * DRIFT_FORCE,
+      driftColor[0],
+      driftColor[1],
+      driftColor[2],
+    ]);
+    driftX = px;
+    driftY = py;
   }
 
   function frame(now: number) {
@@ -824,12 +931,12 @@ export function createLiquid(
     }
     const delta = Math.min((now - lastTime) / 1000, 1 / 30);
     lastTime = now;
-    updateDrift(now);
+    updateDrift(now, delta);
     if (queued.length > 0) {
       idleAt = now + idleDelayMs();
       while (queued.length > 0) {
-        const [x, y, dx, dy] = queued.pop()!;
-        applySplat(x, y, dx, dy);
+        const [x, y, dx, dy, r, g, b] = queued.pop()!;
+        applySplat(x, y, dx, dy, r, g, b);
       }
     }
     step(delta);
@@ -904,9 +1011,11 @@ export function createLiquid(
   intersection.observe(output);
 
   return {
-    splat(x, y, dx, dy) {
+    splat(x, y, dx, dy, color) {
       if (reducedMotion) return;
-      queued.push([x, y, dx, dy]);
+      queued.push(
+        color ? [x, y, dx, dy, color[0], color[1], color[2]] : [x, y, dx, dy],
+      );
       start();
     },
     setOptions(next) {
