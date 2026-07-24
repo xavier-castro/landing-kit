@@ -1,0 +1,5 @@
+# Copy to .dev.vars for local `pnpm dev` (wrangler loads this automatically).
+OPENAI_API_KEY=sk-...
+# Optional — point at any OpenAI-compatible gateway (OpenRouter, local LM Studio, etc.)
+# OPENAI_BASE_URL=https://api.openai.com/v1
+# OPENAI_MODEL=gpt-4o-mini

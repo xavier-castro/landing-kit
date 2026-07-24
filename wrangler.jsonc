@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "landing-kit",
+  "compatibility_date": "2025-09-24",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@tanstack/react-start/server-entry",
+  // Secrets (set via `wrangler secret put` or .dev.vars locally):
+  // OPENAI_API_KEY, optional OPENAI_BASE_URL, optional OPENAI_MODEL
+}
