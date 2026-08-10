@@ -1,25 +1,41 @@
 import { Link } from "@tanstack/react-router";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { cn } from "@/lib/utils";
 
 export function NotFound({ children }: { children?: React.ReactNode }) {
   return (
-    <div className="mx-auto max-w-lg space-y-4 px-4 py-20 text-center">
-      <div className="text-muted-foreground">
-        {children || <p>The page you are looking for does not exist.</p>}
-      </div>
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <button
-          type="button"
-          onClick={() => window.history.back()}
-          className={cn(buttonVariants({ variant: "outline" }))}
-        >
-          Go back
-        </button>
-        <Link to="/" className={cn(buttonVariants())}>
-          Home
-        </Link>
-      </div>
+    <div className="page-container flex justify-center py-24">
+      <Empty className="max-w-md border border-border/80 bg-card ring-hairline">
+        <EmptyHeader>
+          <EmptyTitle className="font-display text-2xl font-light tracking-tight">
+            Page not found
+          </EmptyTitle>
+          <EmptyDescription>
+            {children || "The page you are looking for does not exist."}
+          </EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => window.history.back()}
+            >
+              Go back
+            </Button>
+            <Link to="/" className={cn(buttonVariants())}>
+              Home
+            </Link>
+          </div>
+        </EmptyContent>
+      </Empty>
     </div>
   );
 }

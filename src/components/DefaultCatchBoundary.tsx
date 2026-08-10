@@ -5,7 +5,7 @@ import {
   useRouter,
 } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
@@ -20,13 +20,9 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
     <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-6 p-8">
       <ErrorComponent error={error} />
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => router.invalidate()}
-          className={cn(buttonVariants())}
-        >
+        <Button type="button" onClick={() => router.invalidate()}>
           Try again
-        </button>
+        </Button>
         {isRoot ? (
           <Link to="/" className={cn(buttonVariants({ variant: "outline" }))}>
             Home

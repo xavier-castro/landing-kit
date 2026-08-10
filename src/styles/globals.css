@@ -1,9 +1,24 @@
 @import "tailwindcss" source("../");
 @import "tw-animate-css";
+@import "./brand-variables.css";
 
 @custom-variant dark (&:is(.dark *));
 
+/* Local Inter variable font from the design system (latin-ext subset). */
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-100-900.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme inline {
+  --font-sans: var(--brand-font-family);
+  --font-mono: var(--brand-font-family-code);
+  --font-display: "Waldenburg", "Waldenburg Fallback", ui-serif, Georgia,
+    "Times New Roman", serif;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -23,84 +38,208 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-surface: var(--surface);
+  --color-link: var(--link);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Brand radius scale: 14px controls · 9px sm · 16px lg · 24–32px panels */
+  --radius-sm: var(--brand-border-radius-xs);
+  --radius-md: var(--brand-border-radius-sm);
+  --radius-lg: var(--brand-border-radius);
+  --radius-xl: var(--brand-border-radius-lg);
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+  --radius-4xl: 2.5rem;
 }
 
-/* Single shared token source — shadcn chrome + Canvas sections both consume these. */
+/*
+ * Qorrol / design-system → shadcn semantic map
+ * Source: DESIGN.md + system/variables.css
+ *
+ * Canvas #fdfcfc · Surface #f5f3f1 · Ink #000 · Muted #777169
+ * Border #d7d2cc · Focus blue #0a59d2 · Signal red #f41a2f
+ * Primary CTAs are ink (black pills); blue is reserved for focus/emphasis.
+ */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.37 0.08 255);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
+  --radius: 0.875rem; /* 14px */
+
+  --background: #fdfcfc;
+  --foreground: #000000;
+  --card: #fdfcfc;
+  --card-foreground: #000000;
+  --popover: #fdfcfc;
+  --popover-foreground: #000000;
+
+  /* Ink primary — black/cream pills per brand posture */
+  --primary: #0a0a0a;
+  --primary-foreground: #fdfcfc;
+
+  /* Cream secondary */
+  --secondary: #f5f3f1;
+  --secondary-foreground: #0a0a0a;
+
+  --muted: #f5f3f1;
+  --muted-foreground: #777169;
+  --accent: #e6f4ff;
+  --accent-foreground: #001c5e;
+
+  --destructive: #f41a2f;
+  --destructive-foreground: #fdfcfc;
+
+  --border: #d7d2cc;
+  --input: #d7d2cc;
+  /* Focus blue — keyboard/active emphasis only */
+  --ring: #0a59d2;
+
+  --surface: #f5f3f1;
+  --link: #f41a2f;
+  --success: #52c41a;
+  --success-foreground: #092b00;
+  --warning: #faad14;
+  --warning-foreground: #613400;
+  --info: #0a59d2;
+  --info-foreground: #e6f4ff;
+
+  --chart-1: #0a59d2;
+  --chart-2: #52c41a;
+  --chart-3: #faad14;
+  --chart-4: #f41a2f;
+  --chart-5: #722ed1;
+
+  /* Layout helpers used by chrome/sections */
+  --page-max: 81.5rem; /* ~1304px */
+  --page-gutter: clamp(1.25rem, 4vw, 1.75rem);
+  --header-height: 4rem; /* 64px */
+  --section-y: clamp(4rem, 9vw, 6.5rem);
+  --motion-fast: var(--brand-motion-duration-fast);
+  --motion-mid: var(--brand-motion-duration-mid);
+  --motion-slow: var(--brand-motion-duration-slow);
+  --ease-out: var(--brand-motion-ease-out);
+  --ease-in-out: var(--brand-motion-ease-in-out);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.72 0.12 255);
-  --primary-foreground: oklch(0.145 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
+  --background: #141414;
+  --foreground: #dcdcdc;
+  --card: #1d1d1d;
+  --card-foreground: #dcdcdc;
+  --popover: #272727;
+  --popover-foreground: #dcdcdc;
+
+  --primary: #fdfcfc;
+  --primary-foreground: #0a0a0a;
+
+  --secondary: #272727;
+  --secondary-foreground: #dcdcdc;
+
+  --muted: #272727;
+  --muted-foreground: #adadad;
+  --accent: #111a2b;
+  --accent-foreground: #abd4f8;
+
+  --destructive: #dc3e48;
+  --destructive-foreground: #fdfcfc;
+
+  --border: #3e3e3e;
+  --input: #3e3e3e;
+  --ring: #508ed6;
+
+  --surface: #1d1d1d;
+  --link: #e86569;
+  --success: #64b537;
+  --success-foreground: #d9f7be;
+  --warning: #dcaa37;
+  --warning-foreground: #fff1b8;
+  --info: #2b6bc0;
+  --info-foreground: #abd4f8;
+
+  --chart-1: #508ed6;
+  --chart-2: #64b537;
+  --chart-3: #dcaa37;
+  --chart-4: #dc3e48;
+  --chart-5: #9254de;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
   html {
     color-scheme: light dark;
+    scroll-behavior: smooth;
   }
+
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-background font-sans text-foreground antialiased;
+    font-size: var(--brand-font-size);
+    line-height: var(--brand-line-height);
+    font-feature-settings: "ss01" on, "cv11" on;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 300;
+    line-height: var(--brand-line-height-heading);
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--ring) 22%, transparent);
+    color: var(--foreground);
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.18em;
+  }
+}
+
+@layer utilities {
+  .page-container {
+    width: 100%;
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+  }
+
+  .section-y {
+    padding-block: var(--section-y);
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .ring-hairline {
+    box-shadow:
+      0 0 0 0.5px color-mix(in srgb, var(--border) 80%, transparent),
+      0 1px 2px color-mix(in srgb, var(--foreground) 4%, transparent);
+  }
+
+  .panel-shadow {
+    box-shadow:
+      0 1px 2px color-mix(in srgb, var(--foreground) 4%, transparent),
+      0 24px 64px -28px color-mix(in srgb, var(--foreground) 12%, transparent);
   }
 }

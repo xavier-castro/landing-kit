@@ -4,10 +4,11 @@ General-purpose marketing landing Template for client work.
 
 - **Framework:** [TanStack Start](https://tanstack.com/start/latest)
 - **Deploy:** Cloudflare Workers (`@cloudflare/vite-plugin` + wrangler)
-- **Chrome UI:** [shadcn/ui](https://ui.shadcn.com) (`src/components/ui`, nav/footer/assistant)
-- **Marketing UI:** [Canvas UI](https://canvasui.dev) (`src/components/canvasui`, hero effect)
+- **Chrome UI:** [shadcn/ui](https://ui.shadcn.com) base-nova (`src/components/ui`, nav/footer/assistant)
+- **Marketing UI:** design-system sections (`src/components/sections`) + optional [Canvas UI](https://canvasui.dev) (`src/components/canvasui`)
 - **AI:** [TanStack AI](https://tanstack.com/ai/latest) floating assistant, grounded in `src/content/sections.ts`
-- **Tokens:** one shared theme in `src/styles/globals.css`
+- **Tokens:** Qorrol design system mapped into shadcn CSS variables (`src/styles/globals.css` + `src/styles/brand-variables.css`)
+- **Assets:** brand logos/fonts/imagery under `public/brand`, `public/fonts`, `public/imagery`
 
 Scaffolded via [`qorrol`](https://github.com/xavier-castro/qorrol-cli):
 
@@ -68,7 +69,11 @@ Link it from `src/content/sections.ts` → `nav.links`.
 
 ### Rebrand
 
-Edit CSS variables in `src/styles/globals.css` and copy in `src/content/sections.ts`. Both the page and the assistant pick up the same content.
+1. Drop a design-system export into the project (or overwrite `src/styles/brand-variables.css` + `public/` assets).
+2. Map brand roles onto shadcn tokens in `src/styles/globals.css` (`--background`, `--primary`, `--ring`, radii, fonts).
+3. Edit copy in `src/content/sections.ts`. Both the page and the assistant pick up the same content.
+
+Brand posture in this kit: near-white canvas, cream surfaces, **ink primary CTAs** (black pills), **blue reserved for focus/ring**, signal red for destructive/alerts, 14px control radius / full-pill buttons, ~1304px page container.
 
 ### AI provider
 
