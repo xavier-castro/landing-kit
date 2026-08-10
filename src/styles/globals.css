@@ -121,11 +121,13 @@
   --page-gutter: clamp(1.25rem, 4vw, 1.75rem);
   --header-height: 4rem; /* 64px */
   --section-y: clamp(4rem, 9vw, 6.5rem);
-  --motion-fast: var(--brand-motion-duration-fast);
-  --motion-mid: var(--brand-motion-duration-mid);
-  --motion-slow: var(--brand-motion-duration-slow);
-  --ease-out: var(--brand-motion-ease-out);
-  --ease-in-out: var(--brand-motion-ease-in-out);
+  /* UI motion (AUDIT). Brand export curves stay in brand-variables.css for non-UI artifacts. */
+  --motion-fast: 100ms; /* press, micro */
+  --motion-mid: 200ms; /* tooltips, small UI */
+  --motion-slow: 300ms; /* drawers upper calm default */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .dark {
@@ -208,6 +210,73 @@
   a {
     color: inherit;
     text-underline-offset: 0.18em;
+  }
+}
+
+/* Gentler motion: keep opacity/color comprehension, drop large movement. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-in,
+  .animate-out,
+  .fade-in-0,
+  .fade-out-0,
+  .zoom-in-95,
+  .zoom-out-95,
+  .slide-in-from-top-2,
+  .slide-in-from-bottom-2,
+  .slide-in-from-left-2,
+  .slide-in-from-right-2,
+  .slide-in-from-top,
+  .slide-in-from-bottom,
+  .slide-in-from-left,
+  .slide-in-from-right,
+  [class*="slide-in-from-"],
+  [class*="slide-out-to-"],
+  [class*="zoom-in-"],
+  [class*="zoom-out-"] {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  [data-slot="sheet-content"],
+  [data-slot="dialog-content"],
+  [data-slot="alert-dialog-content"],
+  [data-slot="popover-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="tooltip-content"],
+  [data-slot="select-content"],
+  [data-slot="hover-card-content"] {
+    transition-property: opacity !important;
+    transition-duration: 150ms !important;
+    transition-timing-function: ease !important;
+  }
+
+  [data-slot="sheet-content"][data-starting-style],
+  [data-slot="sheet-content"][data-ending-style],
+  [data-slot="dialog-content"][data-starting-style],
+  [data-slot="dialog-content"][data-ending-style],
+  [data-slot="alert-dialog-content"][data-starting-style],
+  [data-slot="alert-dialog-content"][data-ending-style] {
+    transform: none !important;
+  }
+
+  [data-slot="accordion-content"] {
+    animation: none !important;
+    transition-duration: 150ms !important;
+  }
+
+  .motion-panel {
+    transition-property: opacity !important;
+    transition-duration: 150ms !important;
+    transform: none !important;
+  }
+
+  .animate-spin {
+    animation-duration: 1.5s !important;
   }
 }
 

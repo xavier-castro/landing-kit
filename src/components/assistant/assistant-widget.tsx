@@ -13,12 +13,23 @@ import { cn } from "@/lib/utils";
  */
 export function AssistantWidget() {
   const [open, setOpen] = useState(false);
+  const [present, setPresent] = useState(false);
   const [draft, setDraft] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const { messages, sendMessage, isLoading, error } = useChat({
     connection: fetchServerSentEvents("/api/chat"),
   });
+
+  useEffect(() => {
+    if (open) {
+      setPresent(true);
+      return;
+    }
+    if (!present) return;
+    const t = window.setTimeout(() => setPresent(false), 200);
+    return () => window.clearTimeout(t);
+  }, [open, present]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -34,8 +45,17 @@ export function AssistantWidget() {
 
   return (
     <div className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-3">
-      {open ? (
-        <div className="panel-shadow flex h-[min(28rem,70vh)] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border/80 bg-card text-card-foreground">
+      {present ? (
+        <div
+          className={cn(
+            "motion-panel panel-shadow flex h-[min(28rem,70vh)] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border/80 bg-card text-card-foreground",
+            "origin-bottom-right will-change-transform",
+            "transition-[transform,opacity] duration-200 ease-[var(--ease-out)]",
+            open
+              ? "translate-y-0 scale-100 opacity-100"
+              : "pointer-events-none translate-y-2 scale-[0.96] opacity-0",
+          )}
+        >
           <div className="flex items-center justify-between border-b border-border/80 px-4 py-3">
             <div className="flex flex-col gap-0.5">
               <p className="text-sm font-semibold">Assistant</p>
