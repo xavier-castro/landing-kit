@@ -13,11 +13,33 @@ import { SiteFooter } from "@/components/chrome/site-footer";
 import { SiteNav } from "@/components/chrome/site-nav";
 import { DefaultCatchBoundary } from "@/components/DefaultCatchBoundary";
 import { NotFound } from "@/components/NotFound";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { site } from "@/content/sections";
 import appCss from "@/styles/globals.css?url";
 import { seo } from "@/utils/seo";
+
+/**
+ * Runs before React hydration: applies the saved — or system — color mode to
+ * <html> so the first paint never flashes the wrong theme.
+ */
+const themeInitScript = `
+  (() => {
+    try {
+      const saved = localStorage.getItem("landing-kit-theme");
+      const theme = saved === "light" || saved === "dark" || saved === "system"
+        ? saved
+        : "system";
+      const dark = theme === "dark" || (
+        theme === "system" &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches
+      );
+      document.documentElement.classList.toggle("dark", dark);
+      document.documentElement.style.colorScheme = dark ? "dark" : "light";
+    } catch {}
+  })();
+`;
 
 export const Route = createRootRoute({
   head: () => ({
@@ -87,22 +109,25 @@ function RootComponent() {
   }, []);
 
   return (
-    <TooltipProvider>
-      <SiteNav />
-      <main className="min-h-[70vh]">
-        <Outlet />
-      </main>
-      <SiteFooter />
-      <AssistantWidget />
-      <Toaster position="top-center" richColors closeButton />
-    </TooltipProvider>
+    <ThemeProvider>
+      <TooltipProvider>
+        <SiteNav />
+        <main className="min-h-[70vh]">
+          <Outlet />
+        </main>
+        <SiteFooter />
+        <AssistantWidget />
+        <Toaster position="top-center" richColors closeButton />
+      </TooltipProvider>
+    </ThemeProvider>
   );
 }
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <HeadContent />
       </head>
       <body>

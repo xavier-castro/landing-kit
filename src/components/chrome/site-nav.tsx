@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { MenuIcon } from "lucide-react";
+import { ModeToggle } from "@/components/theme/mode-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Sheet,
@@ -64,6 +65,7 @@ export function SiteNav() {
         <NavLinks className="hidden lg:flex" />
 
         <div className="hidden items-center gap-2 lg:flex">
+          <ModeToggle />
           <a
             href={nav.secondaryCta.href}
             className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
@@ -96,6 +98,9 @@ export function SiteNav() {
             </SheetHeader>
             <div className="flex flex-col gap-6 px-5 py-6">
               <NavLinks className="flex-col items-start gap-4 text-base" />
+              <div className="flex justify-end">
+                <ModeToggle />
+              </div>
               <div className="flex flex-col gap-2">
                 <a
                   href={nav.secondaryCta.href}

@@ -45,8 +45,8 @@ export function HeroSection() {
           <div className="panel-shadow overflow-hidden rounded-2xl border border-border/80 bg-card">
             <div className="flex items-center gap-2 border-b border-border/80 bg-muted/60 px-4 py-3">
               <span className="size-2.5 rounded-full bg-destructive/55" />
-              <span className="size-2.5 rounded-full bg-warning/55" />
-              <span className="size-2.5 rounded-full bg-success/55" />
+              <span className="size-2.5 rounded-full bg-border/80" />
+              <span className="size-2.5 rounded-full bg-border/55" />
               <span className="ml-3 flex h-5.5 max-w-sm flex-1 items-center truncate rounded-full bg-muted px-3 text-[11px] text-muted-foreground/70">
                 landing-kit.app
               </span>

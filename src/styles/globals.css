@@ -63,12 +63,13 @@
 }
 
 /*
- * Qorrol / design-system → shadcn semantic map
- * Source: DESIGN.md + system/variables.css
+ * ElevenLabs mode system → shadcn semantic map
  *
- * Canvas #fdfcfc · Surface #f5f3f1 · Ink #000 · Muted #777169
- * Border #d7d2cc · Focus blue #0a59d2 · Signal red #f41a2f
- * Primary CTAs are ink (black pills); blue is reserved for focus/emphasis.
+ * Light:  canvas #fdfcfc · surface #f5f3f1 · ink #000 · muted #777169
+ *         border #d7d2cc · focus blue #0a59d2 · signal #f41a2f
+ * Dark:   canvas #000 · card #0b0b0b · elevated #181817 · type #f0eee9
+ *         quiet #b8b2aa · rule #373532 · same focus blue / signal red
+ * Primary CTAs are ink / inverse-ink pills; blue is focus/selection only.
  */
 :root {
   --radius: 0.875rem; /* 14px */
@@ -80,41 +81,42 @@
   --popover: #fdfcfc;
   --popover-foreground: #000000;
 
-  /* Ink primary — black/cream pills per brand posture */
-  --primary: #0a0a0a;
+  /* One primary CTA treatment: ink pill, not blue. */
+  --primary: #000000;
   --primary-foreground: #fdfcfc;
 
-  /* Cream secondary */
   --secondary: #f5f3f1;
-  --secondary-foreground: #0a0a0a;
-
+  --secondary-foreground: #000000;
   --muted: #f5f3f1;
   --muted-foreground: #777169;
-  --accent: #e6f4ff;
-  --accent-foreground: #001c5e;
+
+  /* Active rows, quiet selection fills, not general decoration. */
+  --accent: #f5f3f1;
+  --accent-foreground: #000000;
 
   --destructive: #f41a2f;
   --destructive-foreground: #fdfcfc;
-
   --border: #d7d2cc;
   --input: #d7d2cc;
   /* Focus blue — keyboard/active emphasis only */
   --ring: #0a59d2;
 
   --surface: #f5f3f1;
-  --link: #f41a2f;
-  --success: #52c41a;
-  --success-foreground: #092b00;
-  --warning: #faad14;
-  --warning-foreground: #613400;
+  --link: #0a59d2;
+  /* Reserve semantic status for actual product states. */
+  --success: #0a59d2;
+  --success-foreground: #fdfcfc;
+  --warning: #f41a2f;
+  --warning-foreground: #fdfcfc;
   --info: #0a59d2;
-  --info-foreground: #e6f4ff;
+  --info-foreground: #fdfcfc;
 
+  /* Use labels/patterns as well as hue; do not introduce a generic rainbow. */
   --chart-1: #0a59d2;
-  --chart-2: #52c41a;
-  --chart-3: #faad14;
-  --chart-4: #f41a2f;
-  --chart-5: #722ed1;
+  --chart-2: #777169;
+  --chart-3: #f41a2f;
+  --chart-4: #000000;
+  --chart-5: #d7d2cc;
 
   /* Layout helpers used by chrome/sections */
   --page-max: 81.5rem; /* ~1304px */
@@ -131,45 +133,47 @@
 }
 
 .dark {
-  --background: #141414;
-  --foreground: #dcdcdc;
-  --card: #1d1d1d;
-  --card-foreground: #dcdcdc;
-  --popover: #272727;
-  --popover-foreground: #dcdcdc;
+  --background: #000000;
+  --foreground: #f0eee9;
+  --card: #0b0b0b;
+  --card-foreground: #f0eee9;
+  --popover: #181817;
+  --popover-foreground: #f0eee9;
 
-  --primary: #fdfcfc;
-  --primary-foreground: #0a0a0a;
+  /* The inverse primary retains the same recognizable CTA posture. */
+  --primary: #f0eee9;
+  --primary-foreground: #000000;
 
-  --secondary: #272727;
-  --secondary-foreground: #dcdcdc;
+  --secondary: #0b0b0b;
+  --secondary-foreground: #f0eee9;
+  --muted: #0b0b0b;
+  --muted-foreground: #b8b2aa;
+  --accent: #181817;
+  --accent-foreground: #f0eee9;
 
-  --muted: #272727;
-  --muted-foreground: #adadad;
-  --accent: #111a2b;
-  --accent-foreground: #abd4f8;
-
-  --destructive: #dc3e48;
+  --destructive: #f41a2f;
   --destructive-foreground: #fdfcfc;
+  --border: #373532;
+  --input: #373532;
+  /* Focus blue — keyboard/active emphasis only */
+  --ring: #0a59d2;
 
-  --border: #3e3e3e;
-  --input: #3e3e3e;
-  --ring: #508ed6;
+  --surface: #0b0b0b;
+  --link: #f0eee9;
+  /* Reserve semantic status for actual product states. */
+  --success: #0a59d2;
+  --success-foreground: #fdfcfc;
+  --warning: #f41a2f;
+  --warning-foreground: #fdfcfc;
+  --info: #0a59d2;
+  --info-foreground: #fdfcfc;
 
-  --surface: #1d1d1d;
-  --link: #e86569;
-  --success: #64b537;
-  --success-foreground: #d9f7be;
-  --warning: #dcaa37;
-  --warning-foreground: #fff1b8;
-  --info: #2b6bc0;
-  --info-foreground: #abd4f8;
-
-  --chart-1: #508ed6;
-  --chart-2: #64b537;
-  --chart-3: #dcaa37;
-  --chart-4: #dc3e48;
-  --chart-5: #9254de;
+  /* Use labels/patterns as well as hue; do not introduce a generic rainbow. */
+  --chart-1: #0a59d2;
+  --chart-2: #b8b2aa;
+  --chart-3: #f41a2f;
+  --chart-4: #f0eee9;
+  --chart-5: #373532;
 }
 
 @layer base {
@@ -177,8 +181,10 @@
     @apply border-border outline-ring/50;
   }
 
+  /* The active browser-native color scheme is set at runtime by the theme
+     provider and the no-flash init script in __root.tsx. */
   html {
-    color-scheme: light dark;
+    color-scheme: light;
     scroll-behavior: smooth;
   }
 

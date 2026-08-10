@@ -57,7 +57,7 @@ export function PricingGrid({
               className={cn(
                 "rounded-2xl bg-card shadow-none ring-1 ring-border/80",
                 tier.highlighted &&
-                  "z-[1] ring-2 ring-ring shadow-[0_12px_32px_var(--brand-color-primary-bg)]",
+                  "z-[1] ring-2 ring-ring shadow-[0_12px_32px_color-mix(in_srgb,var(--foreground)_12%,transparent)]",
               )}
             >
               <CardHeader className="gap-3">
